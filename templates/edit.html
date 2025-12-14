@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ 'Edit' if is_edit else 'New' }} 
+    {% if kind == 'micro' %}Help Board
+    {% elif kind == 'borrow' %}Exchange Zone
+    {% elif kind == 'market' %}Announcement
+    {% endif %}
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a33;
+      --muted: #9fb0d3;
+      --text: #e9f0ff;
+      --accent: #5e8bff;
+      --card-border: #1e2a57;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 80% -10%, #183059 0%, transparent 60%), var(--bg);
+      min-height: 100vh;
+      display: grid; place-items: start center;
+    }
+    .container { width: 100%; max-width: 800px; padding: 24px 16px; }
+    .panel {
+      background: linear-gradient(180deg, rgba(18,26,51,0.9), rgba(11,16,32,0.9));
+      border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 16px;
+    }
+    h1 { margin: 0 0 12px; font-size: 18px; }
+    form { display: grid; gap: 12px; }
+    .row { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 720px) { .row.two { grid-template-columns: 1fr 1fr; } }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--card-border);
+      background: #0f1630; color: var(--text);
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .checkbox { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 8px; }
+    .btn {
+      appearance: none; border: 1px solid var(--card-border); color: var(--text); background: #10193a;
+      padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 14px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #203a86, #1a2f6c); border-color: #2c4fb3; }
+    .btn-ghost { background: transparent; }
+    a { color: var(--accent); text-decoration: none; }
+    header { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel">
+      <header>
+        <h1>
+          {{ 'Edit' if is_edit else 'New' }}
+          {% if kind == 'micro' %}Help Board
+          {% elif kind == 'borrow' %}Exchange Zone
+          {% elif kind == 'market' %}Announcement
+          {% endif %}
+        </h1>
+        <a href="{{ url_for('home') }}" class="muted">← Back</a>
+      </header>
+
+      <form method="post" action="{{ url_for('save', kind=kind) }}">
+        {{ csrf_token() }}
+        {% if item %}<input type="hidden" name="id" value="{{ item.id }}">{% endif %}
+
+        {% if kind == 'micro' %}
+          <div class="row">
+            <div>
+              <label>Title</label>
+              <input type="text" name="title" placeholder="Need help debugging Python code" value="{{ item.title if item else '' }}" required>
+            </div>
+            <div>
+              <label>Category</label>
+              <select name="category">
+                {% for c in HELP_BOARD_CATEGORIES %}
+                  <option value="{{ c }}" {% if item and item.category == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label>Description</label>
+            <textarea name="description" placeholder="Describe the request, expected time, context">{{ item.description if item else '' }}</textarea>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label>Location</label>
+              <select name="location" required>
+                <option value="Reception" {% if item and item.location == "Reception" %}selected{% endif %}>Reception</option>
+                <option value="Library" {% if item and item.location == "Library" %}selected{% endif %}>Library</option>
+                <option value="Student Union" {% if item and item.location == "Student Union" %}selected{% endif %}>Student Union</option>
+              </select>
+            </div>
+            <div>
+              <label>Contact Info</label>
+              <input type="text" name="contact_info" placeholder="email, phone, or link" value="{{ item.contact_info if item else '' }}" required>
+            </div>
+          </div>
+
+          <div>
+            <label>Status</label>
+            <select name="status">
+              <option value="open" {% if not item or item.status == 'open' %}selected{% endif %}>open</option>
+              <option value="closed" {% if item and item.status == 'closed' %}selected{% endif %}>closed</option>
+            </select>
+          </div>
+
+        {% elif kind == 'borrow' %}
+          <div class="row">
+            <div>
+              <label>Item Name</label>
+              <input type="text" name="name" placeholder="Oscilloscope kit" value="{{ item.name if item else '' }}" required>
+            </div>
+            <div>
+              <label>Category</label>
+              <select name="category">
+                {% for c in EXCHANGE_ZONE_CATEGORIES %}
+                  <option value="{{ c }}" {% if item and item.category == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label>Description</label>
+            <textarea name="description" placeholder="Include what’s inside, usage notes">{{ item.description if item else '' }}</textarea>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label>Location</label>
+              <select name="location" required>
+                <option value="Reception" {% if item and item.location == "Reception" %}selected{% endif %}>Reception</option>
+                <option value="Library" {% if item and item.location == "Library" %}selected{% endif %}>Library</option>
+                <option value="Student Union" {% if item and item.location == "Student Union" %}selected{% endif %}>Student Union</option>
+              </select>
+            </div>
+            <div>
+              <label>Contact Info</label>
+              <input type="text" name="contact_info" placeholder="email, phone, or link" value="{{ item.contact_info if item else '' }}" required>
+            </div>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label>Available From</label>
+              <input type="date" name="available_from" value="{{ item.available_from if item else '' }}">
+            </div>
+            <div>
+              <label>Available Until</label>
+              <input type="date" name="available_until" value="{{ item.available_until if item else '' }}">
+            </div>
+          </div>
+
+          <div class="row two">
+            <div class="checkbox">
+              <input type="checkbox" id="is_available" name="is_available" {% if not item or item.is_available %}checked{% endif %}>
+              <label for="is_available">Available</label>
+            </div>
+          </div>
+        {% elif kind == 'market' %}
+          <div>
+            <label>Type</label>
+            <select name="listing_type">
+              {% for t in ANNOUNCEMENTS_TYPES %}
+                <option value="{{ t }}" {% if item and item.listing_type == t %}selected{% endif %}>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label>Title</label>
+            <input type="text" name="title" placeholder="Announcement Title" value="{{ item.title if item else '' }}" required>
+          </div>
+          <div>
+            <label>Description</label>
+            <textarea name="description" placeholder="Details about the announcement">{{ item.description if item else '' }}</textarea>
+          </div>
+          <div>
+            <label>Location</label>
+            <select name="location" required>
+              <option value="Reception" {% if item and item.location == "Reception" %}selected{% endif %}>Reception</option>
+              <option value="Library" {% if item and item.location == "Library" %}selected{% endif %}>Library</option>
+              <option value="Student Union" {% if item and item.location == "Student Union" %}selected{% endif %}>Student Union</option>
+            </select>
+          </div>
+          <div>
+            <label>Contact Info</label>
+            <input type="text" name="contact_info" placeholder="email, phone, or link" value="{{ item.contact_info if item else '' }}" required>
+          </div>
+        {% endif %}
+
+        <div class="actions">
+          <a class="btn btn-ghost" href="{{ url_for('home') }}">Cancel</a>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Campus Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a33;
+      --muted: #9fb0d3;
+      --text: #e9f0ff;
+      --accent: #5e8bff;
+      --accent-2: #3ddc97;
+      --danger: #ff6b6b;
+      --card: #0f1630;
+      --card-border: #1e2a57;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 80% -10%, #183059 0%, transparent 60%), var(--bg);
+      min-height: 100vh;
+    }
+    header {
+      padding: 10px 9px 10px 9px;
+      background: linear-gradient(180deg, rgba(30,42,87,0.6), rgba(18,26,51,0.6));
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hub-logo {
+      display: flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px;
+      min-width: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #5e8bff 30%, #3ddc97 100%);
+      font-size: 22px;
+      box-shadow: 0 2px 12px #18305933;
+      color: white;
+      position: relative;
+    }
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      flex-direction: row;
+      gap: 10px;
+    }
+    .title-main {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: 0.2px;
+      line-height: 1.1;
+    }
+    .badge {
+      background: linear-gradient(135deg, rgba(94,139,255,0.18), rgba(61,220,151,0.15));
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.01em;
+      font-weight: 500;
+      width: fit-content;
+      margin: 0;
+    }
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 9px;
+      box-sizing: border-box;
+    }
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(12, 1fr); 
+      gap: 16px; 
+      margin: 24px 0 40px; 
+    }
+    .panel { 
+      grid-column: span 12; 
+      background: linear-gradient(180deg, rgba(18,26,51,0.9), rgba(11,16,32,0.9)); 
+      border: 1px solid var(--card-border); 
+      border-radius: 12px; 
+      padding: 9px;
+      box-sizing: border-box;
+    }
+    @media (min-width: 900px) {
+      .panel { grid-column: span 4; }
+    }
+    .panel h2 {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 16px; margin: 0 0 12px;
+    }
+    .btn {
+      appearance: none; border: 1px solid var(--card-border); color: var(--text); background: #10193a;
+      padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 14px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, #203a86, #1a2f6c);
+      border-color: #2c4fb3;
+    }
+    .btn-danger { background: #2a0e14; border-color: #7a1c2a; }
+    .btn-circle {
+      border-radius: 50%; min-width: 32px; width: 32px; height: 32px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      background: #1e2a57;
+      margin: 0 2px;
+    }
+    .btn-circle:hover { background: #2c4fb3; color: #fff; }
+    .list { display: grid; gap: 10px; }
+    .card {
+      background: linear-gradient(180deg, rgba(15,22,48,0.9), rgba(12,18,38,0.9));
+      border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 12px; display: grid; gap: 6px;
+      position: relative;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { font-size: 11px; color: var(--muted); border: 1px solid var(--card-border); padding: 4px 8px; border-radius: 999px; }
+    .actions { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;}
+    a.link, a { color: var(--accent); text-decoration: none; }
+    a.link:hover { text-decoration: underline; }
+    .reply-form-collapsed { display: none; }
+    .reply-form-expanded { display: flex; gap: 4px; margin-top: 7px;}
+    .reply-form-expanded input[type="text"] { width: 140px; }
+    .replies-list { margin-top: 8px; padding-left: 18px; color: #b6c7e8; font-size: 13px; }
+    .replies-list li { margin-bottom: 2px; }
+    footer { padding: 24px 16px; color: var(--muted); text-align: center; }
+  </style>
+  <script>
+    // Simple toggle reply bar per card
+    function toggleReply(id) {
+      var form = document.getElementById('reply-form-' + id);
+      if (form) {
+        form.classList.toggle('reply-form-collapsed');
+        form.classList.toggle('reply-form-expanded');
+        if (!form.classList.contains('reply-form-collapsed')) {
+          form.querySelector('input[name="reply"]').focus();
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <span class="hub-logo" title="Campus Hub">🎓</span>
+      <div class="header-title-group">
+        <span class="title-main">Campus Hub</span>
+        <span class="badge">Students Life Simplified</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+
+      <section class="panel">
+        <h2>
+          Help Board
+          <a class="btn btn-primary" href="{{ url_for('new') }}?kind=micro">Add</a>
+        </h2>
+        <div class="list">
+          {% if help_board_items %}
+            {% for m in help_board_items %}
+              <div class="card">
+                <div class="row">
+                  <strong>{{ m.title }}</strong>
+                  <span class="pill">{{ m.category }}</span>
+                  <span class="pill">{{ m.status }}</span>
+                </div>
+                {% if m.description %}<div class="muted">{{ m.description }}</div>{% endif %}
+                <div class="muted">
+                  {% if m.location %}📍 {{ m.location }} &nbsp;•&nbsp;{% endif %}
+                  📫 {{ m.contact_info }}
+                  &nbsp;•&nbsp; ⏱️ {{ m.created_at }}
+                </div>
+                <div class="actions">
+                  <form method="post" action="{{ url_for('like', kind='micro', item_id=m.id) }}" style="display: inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-circle" type="submit" title="Thumbs Up">👍</button>
+                    <span>{{ m.likes or 0 }}</span>
+                  </form>
+                  <form method="post" action="{{ url_for('dislike', kind='micro', item_id=m.id) }}" style="display: inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-circle" type="submit" title="Thumbs Down">👎</button>
+                    <span>{{ m.dislikes or 0 }}</span>
+                  </form>
+                  <button class="btn" onclick="toggleReply('micro-{{m.id}}')" type="button">Reply</button>
+                  <form id="reply-form-micro-{{m.id}}" class="reply-form-collapsed" method="post" action="{{ url_for('reply', kind='micro', item_id=m.id) }}">
+                    {{ csrf_token() }}
+                    <input type="text" name="reply" placeholder="Reply..." required />
+                    <button class="btn btn-primary" type="submit">Send</button>
+                  </form>
+                  <a class="btn" href="{{ url_for('edit', kind='micro', item_id=m.id) }}">Edit</a>
+                  <form method="post" action="{{ url_for('delete', kind='micro', item_id=m.id) }}" onsubmit="return confirm('Delete this item?');" style="display:inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                  </form>
+                </div>
+                {% if m.replies and m.replies|length > 0 %}
+                  <div class="replies-list">
+                    <strong>Replies:</strong>
+                    <ul>
+                      {% for r in m.replies %}
+                        <li>{{ r.text }} <span style="color:#7a8bad; font-size:11px;">({{ r.timestamp }})</span></li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="muted">No help requests yet. Add your first one!</div>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>
+          Exchange Zone
+          <a class="btn btn-primary" href="{{ url_for('new') }}?kind=borrow">Add</a>
+        </h2>
+        <div class="list">
+          {% if exchange_zone_items %}
+            {% for b in exchange_zone_items %}
+              <div class="card">
+                <div class="row">
+                  <strong>{{ b.name }}</strong>
+                  <span class="pill">{{ b.category }}</span>
+                  <span class="pill">{{ 'available' if b.is_available else 'unavailable' }}</span>
+                </div>
+                {% if b.description %}<div class="muted">{{ b.description }}</div>{% endif %}
+                <div class="muted">
+                  {% if b.condition %}🧰 {{ b.condition }} &nbsp;•&nbsp;{% endif %}
+                  {% if b.location %}📍 {{ b.location }} &nbsp;•&nbsp;{% endif %}
+                  📫 {{ b.contact_info }}
+                  {% if b.available_from or b.available_until %}
+                    &nbsp;•&nbsp; 🗓️ {{ b.available_from or '—' }} → {{ b.available_until or '—' }}
+                  {% endif %}
+                  &nbsp;•&nbsp; ⏱️ {{ b.created_at }}
+                </div>
+                <div class="actions">
+                  <form method="post" action="{{ url_for('like', kind='borrow', item_id=b.id) }}" style="display: inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-circle" type="submit" title="Thumbs Up">👍</button>
+                    <span>{{ b.likes or 0 }}</span>
+                  </form>
+                  <form method="post" action="{{ url_for('dislike', kind='borrow', item_id=b.id) }}" style="display: inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-circle" type="submit" title="Thumbs Down">👎</button>
+                    <span>{{ b.dislikes or 0 }}</span>
+                  </form>
+                  <button class="btn" onclick="toggleReply('borrow-{{b.id}}')" type="button">Reply</button>
+                  <form id="reply-form-borrow-{{b.id}}" class="reply-form-collapsed" method="post" action="{{ url_for('reply', kind='borrow', item_id=b.id) }}">
+                    {{ csrf_token() }}
+                    <input type="text" name="reply" placeholder="Reply..." required />
+                    <button class="btn btn-primary" type="submit">Send</button>
+                  </form>
+                  <a class="btn" href="{{ url_for('edit', kind='borrow', item_id=b.id) }}">Edit</a>
+                  <form method="post" action="{{ url_for('delete', kind='borrow', item_id=b.id) }}" onsubmit="return confirm('Delete this item?');" style="display:inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                  </form>
+                </div>
+                {% if b.replies and b.replies|length > 0 %}
+                  <div class="replies-list">
+                    <strong>Replies:</strong>
+                    <ul>
+                      {% for r in b.replies %}
+                        <li>{{ r.text }} <span style="color:#7a8bad; font-size:11px;">({{ r.timestamp }})</span></li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="muted">No exchange items yet. Add your first one!</div>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>
+          Announcements
+          <a class="btn btn-primary" href="{{ url_for('new') }}?kind=market">Add</a>
+        </h2>
+        <div class="list">
+          {% if announcements_items %}
+            {% for mk in announcements_items %}
+              <div class="card">
+                <div class="row">
+                  <strong>{{ mk.title }}</strong>
+                  <span class="pill">{{ mk.category }}</span>
+                </div>
+                {% if mk.description %}<div class="muted">{{ mk.description }}</div>{% endif %}
+                <div class="muted">
+                  {% if mk.location %}📍 {{ mk.location }} &nbsp;•&nbsp;{% endif %}
+                  📫 {{ mk.contact_info }}
+                  &nbsp;•&nbsp; ⏱️ {{ mk.created_at }}
+                </div>
+                <div class="actions">
+                  <form method="post" action="{{ url_for('like', kind='market', item_id=mk.id) }}" style="display: inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-circle" type="submit" title="Thumbs Up">👍</button>
+                    <span>{{ mk.likes or 0 }}</span>
+                  </form>
+                  <form method="post" action="{{ url_for('dislike', kind='market', item_id=mk.id) }}" style="display: inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-circle" type="submit" title="Thumbs Down">👎</button>
+                    <span>{{ mk.dislikes or 0 }}</span>
+                  </form>
+                  <button class="btn" onclick="toggleReply('market-{{mk.id}}')" type="button">Reply</button>
+                  <form id="reply-form-market-{{mk.id}}" class="reply-form-collapsed" method="post" action="{{ url_for('reply', kind='market', item_id=mk.id) }}">
+                    {{ csrf_token() }}
+                    <input type="text" name="reply" placeholder="Reply..." required />
+                    <button class="btn btn-primary" type="submit">Send</button>
+                  </form>
+                  <a class="btn" href="{{ url_for('edit', kind='market', item_id=mk.id) }}">Edit</a>
+                  <form method="post" action="{{ url_for('delete', kind='market', item_id=mk.id) }}" onsubmit="return confirm('Delete this item?');" style="display:inline;">
+                    {{ csrf_token() }}
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                  </form>
+                </div>
+                {% if mk.replies and mk.replies|length > 0 %}
+                  <div class="replies-list">
+                    <strong>Replies:</strong>
+                    <ul>
+                      {% for r in mk.replies %}
+                        <li>{{ r.text }} <span style="color:#7a8bad; font-size:11px;">({{ r.timestamp }})</span></li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="muted">No announcements yet. Add your first one!</div>
+          {% endif %}
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    Stay Connected. Keep Informed. Stay Anonymous.
+  </footer>
+</body>
+</html>
